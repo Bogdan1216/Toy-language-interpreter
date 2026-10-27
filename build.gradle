@@ -14,7 +14,7 @@ dependencies {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)   // pune versiunea JDK-ului tău dacă e alta (minim 21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 

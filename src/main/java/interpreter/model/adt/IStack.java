@@ -1,4 +1,9 @@
-package model.adt;
+package interpreter.model.adt;
 
-public class IStack {
+import interpreter.exceptions.ADTException;
+
+public interface IStack<T> {
+    void push(T v);
+    T pop() throws ADTException;
+    boolean isEmpty();
 }

@@ -1,4 +1,7 @@
-package repository;
+package interpreter.repository;
 
-public class IRepository {
+import interpreter.model.PrgState;
+
+public interface IRepository {
+    PrgState getCrtPrg();
 }

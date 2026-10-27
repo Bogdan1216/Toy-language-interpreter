@@ -1,18 +1,29 @@
 plugins {
-    id 'java'
+    id 'application'
 }
-
-group = 'org.example'
-version = '1.0-SNAPSHOT'
 
 repositories {
     mavenCentral()
 }
 
 dependencies {
-    testImplementation platform('org.junit:junit-bom:6.0.0')
+    testImplementation platform('org.junit:junit-bom:5.11.4')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)   // pune versiunea JDK-ului tău dacă e alta (minim 21)
+    }
+}
+
+application {
+    mainClass = 'interpreter.Main'
+}
+
+run {
+    standardInput = System.in   // altfel meniul nu poate citi de la tastatură
 }
 
 test {

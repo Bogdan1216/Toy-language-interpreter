@@ -6,11 +6,13 @@ public enum LogicOp {
     private final String symbol;
 
     LogicOp(String symbol) {
+
         this.symbol = symbol;
     }
 
     @Override
     public String toString() {
+
         return symbol;
     }
 }

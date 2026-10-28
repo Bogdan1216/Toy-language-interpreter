@@ -22,6 +22,7 @@ public record AssignStmt(String id, IExp exp) implements IStmt {   // S2
 
     @Override
     public String toString() {
+
         return id + " = " + exp;
     }
 }

@@ -9,6 +9,7 @@ public class MyList<T> implements IList<T> {
 
     @Override
     public void add(T v) {
+
         list.add(v);
     }
 
@@ -21,6 +22,7 @@ public class MyList<T> implements IList<T> {
 
     @Override
     public int size() {
+
         return list.size();
     }
 

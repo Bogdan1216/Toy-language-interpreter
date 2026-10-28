@@ -9,6 +9,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     @Override
     public boolean isDefined(K key) {
+
         return map.containsKey(key);
     }
 
@@ -21,6 +22,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     @Override
     public void put(K key, V value) {
+
         map.put(key, value);
     }
 
@@ -33,6 +35,7 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
 
     @Override
     public String toString() {
+
         return map.toString();
     }
 }

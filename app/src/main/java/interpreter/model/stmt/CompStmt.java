@@ -12,6 +12,7 @@ public record CompStmt(IStmt first, IStmt second) implements IStmt {   // S1
 
     @Override
     public String toString() {
+
         return "(" + first + "; " + second + ")";
     }
 }

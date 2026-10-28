@@ -17,6 +17,7 @@ class LogicExpTest {
     private final IDictionary<String, IValue> symTable = new MyDictionary<>();
 
     private static IExp bool(boolean b) {
+
         return new ValueExp(new BoolValue(b));
     }
 

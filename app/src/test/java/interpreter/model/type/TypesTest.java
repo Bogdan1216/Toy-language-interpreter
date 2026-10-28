@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 class TypesTest {
     @Test
     void intDefaultValueIsZero() {
+
         assertEquals(new IntValue(0), new IntType().defaultValue());
     }
 

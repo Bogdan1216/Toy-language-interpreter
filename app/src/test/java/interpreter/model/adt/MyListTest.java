@@ -11,6 +11,7 @@ class MyListTest {
 
     @BeforeEach
     void setUp() {
+
         list = new MyList<>();
     }
 
@@ -25,6 +26,7 @@ class MyListTest {
 
     @Test
     void getOutOfBoundsThrows() {
+
         assertThrows(ADTException.class, () -> list.get(0));
     }
 }

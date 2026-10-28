@@ -9,6 +9,7 @@ public class MyStack<T> implements IStack<T> {
 
     @Override
     public void push(T v) {
+
         stack.push(v);
     }
 
@@ -21,11 +22,13 @@ public class MyStack<T> implements IStack<T> {
 
     @Override
     public boolean isEmpty() {
+
         return stack.isEmpty();
     }
 
     @Override
     public String toString() {
+
         return stack.toString();   // vârful stivei este primul element
     }
 }

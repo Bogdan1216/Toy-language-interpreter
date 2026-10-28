@@ -11,6 +11,7 @@ class MyStackTest {
 
     @BeforeEach
     void setUp() {
+
         stack = new MyStack<>();
     }
 
@@ -25,6 +26,7 @@ class MyStackTest {
 
     @Test
     void popOnEmptyStackThrows() {
+
         assertThrows(ADTException.class, () -> stack.pop());
     }
 }

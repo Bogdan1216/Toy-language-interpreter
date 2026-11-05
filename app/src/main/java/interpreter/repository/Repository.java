@@ -8,6 +8,7 @@ public class Repository implements IRepository {
     private final List<PrgState> states = new ArrayList<>();
 
     public Repository(PrgState initialState) {
+
         states.add(initialState);
     }
 

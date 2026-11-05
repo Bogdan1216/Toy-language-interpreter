@@ -35,6 +35,7 @@ class MyDictionaryTest {
 
     @Test
     void updateOfMissingKeyThrows() {
+
         assertThrows(ADTException.class, () -> dict.update("x", 1));
     }
 }

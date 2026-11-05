@@ -17,18 +17,36 @@ public class PrgState {
         this.exeStack = exeStack;
         this.symTable = symTable;
         this.out = out;
-        this.originalProgram = program;   // sigur: statements sunt records imutabile
+        this.originalProgram = program;
         exeStack.push(program);
     }
 
-    public IStack<IStmt> getExeStack() { return exeStack; }
-    public IDictionary<String, IValue> getSymTable() { return symTable; }
-    public IList<IValue> getOut() { return out; }
-    public IStmt getOriginalProgram() { return originalProgram; }
+    public IStack<IStmt> getExeStack() {
+        return exeStack;
+    }
 
-    public void setExeStack(IStack<IStmt> exeStack) { this.exeStack = exeStack; }
-    public void setSymTable(IDictionary<String, IValue> symTable) { this.symTable = symTable; }
-    public void setOut(IList<IValue> out) { this.out = out; }
+    public IDictionary<String, IValue> getSymTable() {
+        return symTable;
+    }
+
+    public IList<IValue> getOut() {
+        return out;
+    }
+
+    public IStmt getOriginalProgram() {
+        return originalProgram;
+    }
+
+    public void setExeStack(IStack<IStmt> exeStack) {
+        this.exeStack = exeStack;
+    }
+    public void setSymTable(IDictionary<String, IValue> symTable) {
+        this.symTable = symTable;
+    }
+
+    public void setOut(IList<IValue> out) {
+        this.out = out;
+    }
 
     @Override
     public String toString() {

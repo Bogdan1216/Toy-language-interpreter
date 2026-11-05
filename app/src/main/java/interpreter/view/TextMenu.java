@@ -61,9 +61,10 @@ public class TextMenu {
             System.out.println("Select a program first.");
             return;
         }
-        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(),
-                new MyList<>(), selected);
+        PrgState state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), selected);
+
         Controller controller = new Controller(new Repository(state), true);
+
         try {
             controller.allStep();
         } catch (MyException e) {

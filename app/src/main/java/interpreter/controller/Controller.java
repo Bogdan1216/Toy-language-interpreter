@@ -17,17 +17,24 @@ public class Controller {
 
     public PrgState oneStep(PrgState state) throws MyException {
         var stack = state.getExeStack();
+
         if (stack.isEmpty())
-            throw new StatementException("execution stack is empty");
+            throw new StatementException(
+                    "execution stack is empty");
+
         IStmt crtStmt = stack.pop();
         return crtStmt.execute(state);
     }
 
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
+
+        repo.logPrgStateExec();
         display(prg);
+
         while (!prg.getExeStack().isEmpty()) {
             oneStep(prg);
+            repo.logPrgStateExec();
             display(prg);
         }
     }

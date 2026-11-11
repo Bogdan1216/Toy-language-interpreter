@@ -7,9 +7,7 @@ import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 
-public record RelationalExp(
-        RelOp op, IExp left, IExp right
-) implements IExp {
+public record RelationalExp(RelOp op, IExp left, IExp right) implements IExp {
 
     @Override
     public IValue eval(

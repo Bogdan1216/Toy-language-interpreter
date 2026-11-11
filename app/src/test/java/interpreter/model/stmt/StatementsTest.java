@@ -23,9 +23,10 @@ class StatementsTest {
 
     @BeforeEach
     void setUp() throws ADTException {
-        state = new PrgState(new MyStack<>(), new MyDictionary<>(), new MyList<>(), new NopStmt());
-        state.getExeStack().pop();   // pornim cu stiva goală
+        state = PrgState.of(new NopStmt());
+        state.getExeStack().pop();
     }
+
 
     private static ValueExp num(int n) {
         return new ValueExp(new IntValue(n));

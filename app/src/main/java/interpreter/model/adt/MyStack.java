@@ -3,13 +3,13 @@ package interpreter.model.adt;
 import interpreter.exceptions.ADTException;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.List;
 
 public class MyStack<T> implements IStack<T> {
     private final Deque<T> stack = new ArrayDeque<>();
 
     @Override
     public void push(T v) {
-
         stack.push(v);
     }
 
@@ -22,13 +22,16 @@ public class MyStack<T> implements IStack<T> {
 
     @Override
     public boolean isEmpty() {
-
         return stack.isEmpty();
     }
 
     @Override
-    public String toString() {
+    public List<T> toList() {
+        return List.copyOf(stack);
+    }
 
-        return stack.toString();   // vârful stivei este primul element
+    @Override
+    public String toString() {
+        return stack.toString();
     }
 }

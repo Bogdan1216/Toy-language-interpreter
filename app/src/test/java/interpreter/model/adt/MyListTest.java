@@ -29,4 +29,31 @@ class MyListTest {
 
         assertThrows(ADTException.class, () -> list.get(0));
     }
+
+    @Test
+    void toListPreservesInsertionOrder() {
+        list.add("a");
+        list.add("b");
+        list.add("c");
+
+        assertEquals(
+                java.util.List.of("a", "b", "c"),
+                list.toList());
+    }
+
+    @Test
+    void toListReturnsAnIndependentUnmodifiableCopy() {
+        list.add("a");
+
+        var snapshot = list.toList();
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> snapshot.add("b"));
+
+        list.add("c");
+
+        assertEquals(java.util.List.of("a"), snapshot);
+        assertEquals(java.util.List.of("a", "c"), list.toList());
+    }
+
 }

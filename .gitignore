@@ -37,3 +37,6 @@ bin/
 
 # macOS
 .DS_Store
+
+# Generated execution logs
+log*.txt

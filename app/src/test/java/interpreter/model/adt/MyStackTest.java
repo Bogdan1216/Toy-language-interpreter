@@ -29,4 +29,32 @@ class MyStackTest {
 
         assertThrows(ADTException.class, () -> stack.pop());
     }
+
+
+    @Test
+    void toListPreservesTopToBottomOrder() {
+        stack.push(1);
+        stack.push(2);
+        stack.push(3);
+
+        assertEquals(
+                java.util.List.of(3, 2, 1),
+                stack.toList());
+    }
+
+    @Test
+    void toListReturnsAnIndependentUnmodifiableCopy() {
+        stack.push(1);
+
+        var snapshot = stack.toList();
+
+        assertThrows(UnsupportedOperationException.class,
+                () -> snapshot.add(2));
+
+        stack.push(3);
+
+        assertEquals(java.util.List.of(1), snapshot);
+        assertEquals(java.util.List.of(3, 1), stack.toList());
+    }
+
 }

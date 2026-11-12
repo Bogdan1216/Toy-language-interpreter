@@ -28,7 +28,7 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
         } catch (IOException e) {
             throw new StatementException(
                     "closeRFile: cannot close " + fileName
-                            + ": " + e.getMessage());
+                            + ": " + e.getMessage(),e);
         }
 
         return state;

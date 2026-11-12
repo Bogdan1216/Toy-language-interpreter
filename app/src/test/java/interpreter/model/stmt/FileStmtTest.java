@@ -207,4 +207,20 @@ class FileStmtTest {
                 () -> new CloseRFileStmt(
                         new ValueExp(new IntValue(1))).execute(state));
     }
+
+
+    @Test
+    void openingMissingFilePreservesOriginalCause() {
+        Path missing = tempDir.resolve("missing.in");
+
+        StatementException exception = assertThrows(
+                StatementException.class,
+                () -> new OpenRFileStmt(
+                        fileExpression(missing)).execute(state));
+
+        assertInstanceOf(
+                java.io.FileNotFoundException.class,
+                exception.getCause());
+    }
+
 }

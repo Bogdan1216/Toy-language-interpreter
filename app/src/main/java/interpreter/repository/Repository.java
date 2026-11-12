@@ -25,6 +25,7 @@ public class Repository implements IRepository {
         return states.getFirst();
     }
 
+
     @Override
     public void logPrgStateExec() throws MyException {
         try (var logFile = new PrintWriter(
@@ -33,10 +34,16 @@ public class Repository implements IRepository {
 
             logFile.println(getCrtPrg().toLogString());
 
+            if (logFile.checkError()) {
+                throw new RepositoryException(
+                        "cannot write the log file: " + logFilePath);
+            }
+
         } catch (IOException e) {
             throw new RepositoryException(
                     "cannot write the log file "
-                            + logFilePath + ": " + e.getMessage());
+                            + logFilePath + ": " + e.getMessage(), e);
         }
     }
+
 }

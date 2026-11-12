@@ -49,11 +49,11 @@ public record ReadFileStmt(
         } catch (IOException e) {
             throw new StatementException(
                     "readFile: cannot read " + fileName
-                            + ": " + e.getMessage());
+                            + ": " + e.getMessage(),e);
         } catch (NumberFormatException e) {
             throw new StatementException(
                     "readFile: invalid integer in " + fileName
-                            + ": " + e.getMessage());
+                            + ": " + e.getMessage(),e);
         }
 
         return state;

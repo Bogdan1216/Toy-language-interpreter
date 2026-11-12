@@ -13,6 +13,11 @@ import interpreter.view.Examples;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import interpreter.model.stmt.*;
+import interpreter.model.exp.ValueExp;
+import interpreter.model.value.StringValue;
+import java.nio.file.Files;
+
 import java.nio.file.Path;
 
 class ControllerTest {
@@ -68,4 +73,33 @@ class ControllerTest {
         assertThrows(StatementException.class,
                 () -> controller.oneStep(state));
     }
+
+
+    @Test
+    void executionFailureClosesOpenFiles() throws Exception {
+        Path input = tempDir.resolve("invalid.in");
+        Files.writeString(input, "invalid-number\n");
+
+        var fileExp = new ValueExp(
+                new StringValue(input.toString()));
+
+        IStmt program = new CompStmt(
+                new VarDeclStmt("x", new interpreter.model.type.IntType()),
+                new CompStmt(
+                        new OpenRFileStmt(fileExp),
+                        new ReadFileStmt(fileExp, "x")));
+
+        PrgState state = PrgState.of(program);
+
+        var controller = new Controller(
+                new Repository(
+                        state,
+                        tempDir.resolve("failure.log").toString()),
+                false);
+
+        assertThrows(MyException.class, controller::allStep);
+
+        assertTrue(state.getFileTable().toMap().isEmpty());
+    }
+
 }

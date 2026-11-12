@@ -5,6 +5,7 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
+import java.io.IOException;
 
 public class Controller {
     private final IRepository repo;
@@ -26,18 +27,45 @@ public class Controller {
         return crtStmt.execute(state);
     }
 
+    private void closeOpenFiles(PrgState state, MyException originalError) {
+
+        var fileTable = state.getFileTable();
+
+        for (var entry : fileTable.toMap().entrySet()) {
+            try {
+                entry.getValue().close();
+            } catch (IOException e) {
+                originalError.addSuppressed(e);
+            } finally {
+                try {
+                    fileTable.remove(entry.getKey());
+                } catch (MyException e) {
+                    originalError.addSuppressed(e);
+                }
+            }
+        }
+    }
+
+
+
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
 
-        repo.logPrgStateExec();
-        display(prg);
-
-        while (!prg.getExeStack().isEmpty()) {
-            oneStep(prg);
+        try {
             repo.logPrgStateExec();
             display(prg);
+
+            while (!prg.getExeStack().isEmpty()) {
+                oneStep(prg);
+                repo.logPrgStateExec();
+                display(prg);
+            }
+        } catch (MyException e) {
+            closeOpenFiles(prg, e);
+            throw e;
         }
     }
+
 
     private void display(PrgState prg) {
         if (displayFlag)

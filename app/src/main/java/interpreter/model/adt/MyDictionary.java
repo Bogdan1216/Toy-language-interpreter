@@ -25,6 +25,11 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
         map.put(key, value);
     }
 
+
+    /**
+     * Updates the value associated with an existing key.
+     * Throws ADTException if the key does not exist.
+     */
     @Override
     public void update(K key, V value) throws ADTException {
         if (!map.containsKey(key))
@@ -33,6 +38,11 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
         map.put(key, value);
     }
 
+
+    /**
+     * Removes a key-value pair from the dictionary.
+     * Throws ADTException if the key does not exist.
+     */
     @Override
     public void remove(K key) throws ADTException {
         if (!map.containsKey(key))
@@ -41,6 +51,11 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
         map.remove(key);
     }
 
+
+    /**
+     * Returns an independent, unmodifiable copy of the dictionary.
+     * Allows reading its entries without modifying the internal map.
+     */
     @Override
     public Map<K, V> toMap() {
         return Map.copyOf(map);

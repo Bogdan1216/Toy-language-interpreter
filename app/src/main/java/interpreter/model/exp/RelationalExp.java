@@ -7,6 +7,12 @@ import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 
+
+/**
+ * Evaluates a relational expression between two integer operands.
+ * Returns a BoolValue containing the result of the comparison.
+ * Throws ExpressionException if an operand is not an integer.
+ */
 public record RelationalExp(RelOp op, IExp left, IExp right) implements IExp {
 
     @Override

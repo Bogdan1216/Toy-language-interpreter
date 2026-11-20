@@ -50,9 +50,11 @@ public class Controller {
         PrgState prg = repo.getCrtPrg();
 
         try {
+            // Log the initial program state before executing any statement.
             repo.logPrgStateExec();
             display(prg);
 
+            // Execute statements one by one and log the state after each step.
             while (!prg.getExeStack().isEmpty()) {
                 oneStep(prg);
                 repo.logPrgStateExec();

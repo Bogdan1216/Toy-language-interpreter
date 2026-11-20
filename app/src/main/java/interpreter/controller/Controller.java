@@ -46,8 +46,6 @@ public class Controller {
         }
     }
 
-
-
     public void allStep() throws MyException {
         PrgState prg = repo.getCrtPrg();
 

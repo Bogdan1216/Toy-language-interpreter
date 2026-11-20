@@ -10,6 +10,12 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 
+/**
+ * Opens a file for reading.
+ * Evaluates the file name expression, checks that it is a StringValue
+ * and that the file is not already open, then stores a BufferedReader
+ * in the FileTable. Throws StatementException on errors.
+ */
 public record OpenRFileStmt(IExp exp) implements IStmt {
 
     @Override

@@ -10,9 +10,7 @@ import interpreter.model.value.IntValue;
 public record RelationalExp(RelOp op, IExp left, IExp right) implements IExp {
 
     @Override
-    public IValue eval(
-            IDictionary<String, IValue> symTable
-    ) throws MyException {
+    public IValue eval(IDictionary<String, IValue> symTable) throws MyException {
 
         if (!(left.eval(symTable) instanceof IntValue(int n1)))
             throw new ExpressionException(

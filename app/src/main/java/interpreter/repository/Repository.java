@@ -28,6 +28,7 @@ public class Repository implements IRepository {
 
     @Override
     public void logPrgStateExec() throws MyException {
+        //writes the current program state to the log file
         try (var logFile = new PrintWriter(
                 new BufferedWriter(
                         new FileWriter(logFilePath, true)))) {

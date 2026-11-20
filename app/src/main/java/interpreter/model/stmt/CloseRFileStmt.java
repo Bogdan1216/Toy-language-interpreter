@@ -8,6 +8,12 @@ import interpreter.model.value.StringValue;
 
 import java.io.IOException;
 
+
+/**
+ * Closes an open file and removes its entry from the FileTable.
+ * Throws StatementException if the file is not open
+ * or if an I/O error occurs.
+ */
 public record CloseRFileStmt(IExp exp) implements IStmt {
 
     @Override

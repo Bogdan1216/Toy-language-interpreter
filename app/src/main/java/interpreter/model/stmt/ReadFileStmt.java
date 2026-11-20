@@ -10,10 +10,12 @@ import interpreter.model.value.StringValue;
 
 import java.io.IOException;
 
-public record ReadFileStmt(
-        IExp exp, String varName
-) implements IStmt {
-
+/**
+ * Reads an integer from an open file into a declared integer variable.
+ * Reads one line at a time and assigns 0 when the end of the file
+ * is reached (EOF). Throws StatementException on errors.
+ */
+public record ReadFileStmt(IExp exp, String varName) implements IStmt {
     @Override
     public PrgState execute(PrgState state) throws MyException {
         var symTable = state.getSymTable();

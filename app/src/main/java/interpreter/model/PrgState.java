@@ -14,17 +14,11 @@ public class PrgState {
     private IDictionary<StringValue, BufferedReader> fileTable;
     private final IStmt originalProgram;
 
-    public PrgState(
-            IStack<IStmt> exeStack,
-            IDictionary<String, IValue> symTable,
-            IList<IValue> out,
-            IDictionary<StringValue, BufferedReader> fileTable,
-            IStmt program) {
-
+    public PrgState(IStack<IStmt> exeStack, IDictionary<String, IValue> symTable, IList<IValue> out, IDictionary<StringValue, BufferedReader> fileTable, IStmt program) {
         this.exeStack = exeStack;
         this.symTable = symTable;
         this.out = out;
-        this.fileTable = fileTable;
+        this.fileTable = fileTable;//dictionar pentru fisierele deschise
         this.originalProgram = program;
 
         exeStack.push(program);

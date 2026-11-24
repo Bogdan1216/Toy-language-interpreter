@@ -32,8 +32,7 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
 
         try {
             // The reader stays open until closeRFile.
-            var reader = new BufferedReader(
-                    new FileReader(fileName.val()));
+            var reader = new BufferedReader(new FileReader(fileName.val()));
 
             fileTable.put(fileName, reader);
         } catch (IOException e) {

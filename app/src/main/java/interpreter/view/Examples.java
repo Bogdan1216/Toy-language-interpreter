@@ -197,7 +197,7 @@ public final class Examples {
                                             new PrintStmt(
                                                     new ReadHeapExp(
                                                             new ReadHeapExp(
-                                                                    new VarExp("a"))))))));
+                                                                    new VarExp("a")))))))));
 
     // Ex10: while loop
     // int v; v = 4;

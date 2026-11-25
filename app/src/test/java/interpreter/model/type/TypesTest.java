@@ -15,6 +15,7 @@ class TypesTest {
 
     @Test
     void boolDefaultValueIsFalse() {
+
         assertEquals(new BoolValue(false), new BoolType().defaultValue());
     }
 

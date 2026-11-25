@@ -5,9 +5,11 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
+
 import java.io.IOException;
 
 public class Controller {
+
     private final IRepository repo;
     private final boolean displayFlag;
 
@@ -27,7 +29,13 @@ public class Controller {
         return crtStmt.execute(state);
     }
 
-    private void closeOpenFiles(PrgState state, MyException originalError) {
+    /**
+     * Closes all files left open when program execution fails.
+     * Preserves the original exception and attaches cleanup errors
+     * as suppressed exceptions.
+     */
+    private void closeOpenFiles(
+            PrgState state, MyException originalError) {
 
         var fileTable = state.getFileTable();
 
@@ -50,13 +58,24 @@ public class Controller {
         PrgState prg = repo.getCrtPrg();
 
         try {
-            // Log the initial program state before executing any statement.
+            // Log the initial program state.
             repo.logPrgStateExec();
             display(prg);
 
-            // Execute statements one by one and log the state after each step.
             while (!prg.getExeStack().isEmpty()) {
                 oneStep(prg);
+
+                // Log the state before garbage collection.
+                repo.logPrgStateExec();
+
+                // Keep all directly and indirectly reachable locations.
+                prg.getHeap().setContent(
+                        GarbageCollector.safeGarbageCollector(
+                                GarbageCollector.getAddrFromSymTable(
+                                        prg.getSymTable().toMap().values()),
+                                prg.getHeap().getContent()));
+
+                // Log the state after garbage collection.
                 repo.logPrgStateExec();
                 display(prg);
             }
@@ -65,7 +84,6 @@ public class Controller {
             throw e;
         }
     }
-
 
     private void display(PrgState prg) {
         if (displayFlag)

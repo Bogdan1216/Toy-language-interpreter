@@ -1,4 +1,5 @@
 package interpreter.model.exp;
+import interpreter.model.adt.MyHeap;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -26,12 +27,12 @@ class LogicExpTest {
             "AND,true,true,true", "AND,true,false,false", "AND,false,false,false",
             "OR,true,false,true", "OR,false,false,false", "OR,false,true,true"})
     void evaluatesAndOr(LogicOp op, boolean a, boolean b, boolean expected) throws MyException {
-        assertEquals(new BoolValue(expected), new LogicExp(op, bool(a), bool(b)).eval(symTable));
+        assertEquals(new BoolValue(expected), new LogicExp(op, bool(a), bool(b)).eval(symTable, new MyHeap()));
     }
 
     @Test
     void nonBooleanOperandThrows() {
         IExp e = new LogicExp(LogicOp.AND, new ValueExp(new IntValue(1)), bool(true));
-        assertThrows(ExpressionException.class, () -> e.eval(symTable));
+        assertThrows(ExpressionException.class, () -> e.eval(symTable, new MyHeap()));
     }
 }

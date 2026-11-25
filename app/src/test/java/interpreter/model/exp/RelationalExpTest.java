@@ -1,5 +1,5 @@
 package interpreter.model.exp;
-
+import interpreter.model.adt.MyHeap;
 import static org.junit.jupiter.api.Assertions.*;
 
 import interpreter.exceptions.ExpressionException;
@@ -17,7 +17,7 @@ class RelationalExpTest {
 
         var exp = new RelationalExp(op, new ValueExp(new IntValue(left)), new ValueExp(new IntValue(right)));
 
-        return (BoolValue) exp.eval(new MyDictionary<>());
+        return (BoolValue) exp.eval(new MyDictionary<>(), new MyHeap());
     }
 
     @Test
@@ -64,7 +64,7 @@ class RelationalExpTest {
                 new ValueExp(new IntValue(2)));
 
         assertThrows(ExpressionException.class,
-                () -> exp.eval(new MyDictionary<>()));
+                () -> exp.eval(new MyDictionary<>(), new MyHeap()));
     }
 
     @Test
@@ -75,6 +75,6 @@ class RelationalExpTest {
                 new ValueExp(new BoolValue(false)));
 
         assertThrows(ExpressionException.class,
-                () -> exp.eval(new MyDictionary<>()));
+                () -> exp.eval(new MyDictionary<>(), new MyHeap()));
     }
 }

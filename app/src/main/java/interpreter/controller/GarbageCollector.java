@@ -20,9 +20,8 @@ public final class GarbageCollector {
     private GarbageCollector() {
     }
 
-    /**
-     * Finds the addresses directly referenced by the symbol table.
-     */
+
+      //Finds the addresses directly referenced by the symbol table
     public static Set<Integer> getAddrFromSymTable(
             Collection<IValue> symTableValues) {
 
@@ -32,9 +31,8 @@ public final class GarbageCollector {
                 .collect(Collectors.toSet());
     }
 
-    /**
-     * Unsafe collector: ignores references stored inside the heap.
-     */
+
+     //Unsafe collector: ignores references stored inside the heap
     public static Map<Integer, IValue> unsafeGarbageCollector(
             Set<Integer> symTableAddr,
             Map<Integer, IValue> heap) {
@@ -46,10 +44,8 @@ public final class GarbageCollector {
                         Map.Entry::getValue));
     }
 
-    /**
-     * Finds every heap address reachable directly or indirectly
-     * from the symbol table.
-     */
+
+     //Finds every heap address reachable directly or indirectly from the symbol table
     public static Set<Integer> reachableAddresses(
             Set<Integer> roots,
             Map<Integer, IValue> heap) {
@@ -76,10 +72,9 @@ public final class GarbageCollector {
         return visited;
     }
 
-    /**
-     * Safe collector: keeps all locations reachable from the roots,
-     * including locations reached through other heap references.
-     */
+
+     //Safe collector: keeps all locations reachable from the roots,
+      //including locations reached through other heap references
     public static Map<Integer, IValue> safeGarbageCollector(
             Set<Integer> symTableAddr,
             Map<Integer, IValue> heap) {

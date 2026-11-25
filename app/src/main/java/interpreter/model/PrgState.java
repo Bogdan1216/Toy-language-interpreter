@@ -83,8 +83,7 @@ public class PrgState {
         this.out = out;
     }
 
-    public void setFileTable(
-            IDictionary<StringValue, BufferedReader> fileTable) {
+    public void setFileTable(IDictionary<StringValue, BufferedReader> fileTable) {
         this.fileTable = fileTable;
     }
 

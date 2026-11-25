@@ -7,7 +7,5 @@ import interpreter.model.value.IValue;
 
 public interface IExp {
 
-    IValue eval(
-            IDictionary<String, IValue> symTable,
-            IHeap heap) throws MyException;
+    IValue eval(IDictionary<String, IValue> symTable, IHeap heap) throws MyException;
 }

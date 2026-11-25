@@ -10,9 +10,7 @@ import interpreter.model.value.RefValue;
 /**
  * Updates an existing heap location through a reference variable.
  */
-public record WriteHeapStmt(
-        String varName, IExp exp
-) implements IStmt {
+public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
 
     @Override
     public PrgState execute(PrgState state) throws MyException {

@@ -27,9 +27,7 @@ class StringValueTest {
 
     @Test
     void differentStringsAreNotEqual() {
-        assertNotEquals(
-                new StringValue("a.txt"),
-                new StringValue("b.txt"));
+        assertNotEquals(new StringValue("a.txt"), new StringValue("b.txt"));
     }
 
     @Test

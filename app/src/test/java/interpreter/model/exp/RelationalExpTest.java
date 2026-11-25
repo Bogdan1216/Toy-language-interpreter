@@ -13,13 +13,9 @@ import org.junit.jupiter.api.Test;
 
 class RelationalExpTest {
 
-    private BoolValue evaluate(
-            RelOp op, int left, int right) throws MyException {
+    private BoolValue evaluate(RelOp op, int left, int right) throws MyException {
 
-        var exp = new RelationalExp(
-                op,
-                new ValueExp(new IntValue(left)),
-                new ValueExp(new IntValue(right)));
+        var exp = new RelationalExp(op, new ValueExp(new IntValue(left)), new ValueExp(new IntValue(right)));
 
         return (BoolValue) exp.eval(new MyDictionary<>());
     }

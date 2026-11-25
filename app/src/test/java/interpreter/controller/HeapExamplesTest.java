@@ -3,6 +3,10 @@ package interpreter.controller;
 import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
 import interpreter.model.stmt.IStmt;
+import interpreter.model.stmt.CompStmt;
+import interpreter.model.stmt.NewStmt;
+import interpreter.model.stmt.VarDeclStmt;
+import interpreter.model.exp.ValueExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.RefValue;
@@ -17,6 +21,8 @@ import org.junit.jupiter.api.io.TempDir;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -130,22 +136,42 @@ class HeapExamplesTest {
     void logShowsGarbageCollectionAfterEachStep()
             throws Exception {
 
-        run(Examples.EX9, "gc.log");
+        // Five execution steps: two compounds, a declaration and two allocations.
+        // The second allocation makes address 1 unreachable.
+        IStmt program = new CompStmt(
+                new VarDeclStmt("v", new RefType(new IntType())),
+                new CompStmt(
+                        new NewStmt("v", new ValueExp(new IntValue(20))),
+                        new NewStmt("v", new ValueExp(new IntValue(30)))));
+        PrgState state = run(program, "gc.log");
 
         String log = Files.readString(
-                tempDir.resolve("gc.log"));
+                tempDir.resolve("gc.log")).replace("\r\n", "\n");
+        List<String> snapshots = Pattern.compile("(?m)^ExeStack:\\n").splitAsStream(log)
+                .skip(1)
+                .toList();
 
-        // The value at address 1 must survive collection
-        // because it is reachable through address 2.
-        assertTrue(log.contains("1 --> 20"));
-        assertTrue(log.contains("2 --> (1, int)"));
-        assertTrue(log.contains("3 --> 30"));
+        // One initial snapshot, then exactly one before/after pair per step.
+        assertEquals(11, snapshots.size());
+        List<String> heaps = snapshots.stream()
+                .map(snapshot -> snapshot.substring(
+                        snapshot.indexOf("Heap:\n") + "Heap:\n".length()).strip())
+                .toList();
+        assertEquals(List.of(
+                "", "", "", "", "", "", "",
+                "1 --> 20", "1 --> 20",
+                "1 --> 20\n2 --> 30", "2 --> 30"), heaps);
 
-        // Before and after GC, the Heap section is logged.
-        long heapSections = log.lines()
-                .filter("Heap:"::equals)
-                .count();
-
-        assertTrue(heapSections > 2);
+        for (int before = 1; before < snapshots.size(); before += 2) {
+            String beforeGc = snapshots.get(before);
+            String afterGc = snapshots.get(before + 1);
+            assertEquals(
+                    beforeGc.substring(0, beforeGc.indexOf("Heap:\n")),
+                    afterGc.substring(0, afterGc.indexOf("Heap:\n")),
+                    "GC must leave the other state structures unchanged");
+        }
+        assertTrue(snapshots.get(9).contains("v --> (2, int)\n"));
+        assertEquals(Map.of(2, new IntValue(30)),
+                state.getHeap().getContent());
     }
 }

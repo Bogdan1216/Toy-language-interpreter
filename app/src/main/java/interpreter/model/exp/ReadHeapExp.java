@@ -14,9 +14,7 @@ import interpreter.model.value.RefValue;
 public record ReadHeapExp(IExp exp) implements IExp {
 
     @Override
-    public IValue eval(
-            IDictionary<String, IValue> symTable,
-            IHeap heap) throws MyException {
+    public IValue eval(IDictionary<String, IValue> symTable, IHeap heap) throws MyException {
 
         IValue value = exp.eval(symTable, heap);
 

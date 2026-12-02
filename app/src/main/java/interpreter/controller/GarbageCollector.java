@@ -22,8 +22,7 @@ public final class GarbageCollector {
 
 
       //Finds the addresses directly referenced by the symbol table
-    public static Set<Integer> getAddrFromSymTable(
-            Collection<IValue> symTableValues) {
+    public static Set<Integer> getAddrFromSymTable(Collection<IValue> symTableValues) {
 
         return symTableValues.stream()
                 .filter(value -> value instanceof RefValue)
@@ -33,9 +32,7 @@ public final class GarbageCollector {
 
 
      //Unsafe collector: ignores references stored inside the heap
-    public static Map<Integer, IValue> unsafeGarbageCollector(
-            Set<Integer> symTableAddr,
-            Map<Integer, IValue> heap) {
+    public static Map<Integer, IValue> unsafeGarbageCollector(Set<Integer> symTableAddr, Map<Integer, IValue> heap) {
 
         return heap.entrySet().stream()
                 .filter(entry -> symTableAddr.contains(entry.getKey()))
@@ -46,9 +43,7 @@ public final class GarbageCollector {
 
 
      //Finds every heap address reachable directly or indirectly from the symbol table
-    public static Set<Integer> reachableAddresses(
-            Set<Integer> roots,
-            Map<Integer, IValue> heap) {
+    public static Set<Integer> reachableAddresses(Set<Integer> roots, Map<Integer, IValue> heap) {
 
         Set<Integer> visited = new HashSet<>();
         Queue<Integer> toVisit = new ArrayDeque<>(roots);
@@ -73,14 +68,10 @@ public final class GarbageCollector {
     }
 
 
-     //Safe collector: keeps all locations reachable from the roots,
-      //including locations reached through other heap references
-    public static Map<Integer, IValue> safeGarbageCollector(
-            Set<Integer> symTableAddr,
-            Map<Integer, IValue> heap) {
+    // Keeps all reachable heap locations, even through other references.
+    public static Map<Integer, IValue> safeGarbageCollector(Set<Integer> symTableAddr, Map<Integer, IValue> heap) {
 
-        Set<Integer> reachable =
-                reachableAddresses(symTableAddr, heap);
+        Set<Integer> reachable = reachableAddresses(symTableAddr, heap);
 
         return heap.entrySet().stream()
                 .filter(entry -> reachable.contains(entry.getKey()))

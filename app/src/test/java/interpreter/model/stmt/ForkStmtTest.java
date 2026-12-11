@@ -11,6 +11,12 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class ForkStmtTest {
 
+
+    // Verifies that fork creates a child with a unique ID,
+    // an independent execution stack and symbol table,
+    // while sharing the heap, output, and file table.
+    // Also checks that changing a variable in the child
+    // does not affect the parent.
     @Test
     void forkCopiesSymbolTableAndSharesOtherStructures()
             throws Exception {

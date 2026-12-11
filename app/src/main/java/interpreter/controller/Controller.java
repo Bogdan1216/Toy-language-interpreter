@@ -28,6 +28,9 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
+
+
+    //elimina programe cu stiva goala
     List<PrgState> removeCompletedPrg(
             List<PrgState> prgList) {
 
@@ -56,26 +59,36 @@ public class Controller {
                         heap.getContent()));
     }
 
+
+    // Executes one step for each active program state in parallel.
+    // Collects child states created by fork and adds them
+    // to the next execution round.
     void oneStepForAllPrg(List<PrgState> prgList)
             throws MyException, InterruptedException {
 
+        // Log each program state before execution.
         for (PrgState state : prgList)
             repo.logPrgStateExec(state);
 
+        // Create one task for each active program state.
         List<Callable<Optional<PrgState>>> tasks =
                 prgList.stream()
                         .map(state ->
                                 (Callable<Optional<PrgState>>)
                                         state::oneStep)
                         .toList();
-
+        // Execute all tasks and wait for the round to finish.
         List<Future<Optional<PrgState>>> futures =
                 executor.invokeAll(tasks);
 
+        // Store children created by fork.
         List<PrgState> children = new ArrayList<>();
 
+
+        // Retrieve the result of each task.
         for (Future<Optional<PrgState>> future : futures) {
             try {
+                // Add the child if the task created one.
                 future.get().ifPresent(children::add);
 
             } catch (ExecutionException e) {
@@ -91,6 +104,7 @@ public class Controller {
 
         // Children join the next round.
         prgList.addAll(children);
+        // Update the repository with all program states.
         repo.setPrgList(prgList);
 
         for (PrgState state : prgList) {
@@ -128,14 +142,17 @@ public class Controller {
         }
     }
 
+
+    // Runs all program states until their execution stacks are empty.
+   // Performs garbage collection between execution rounds
+   // and shuts down the executor when execution finishes.
     public void allStep()
             throws MyException, InterruptedException {
 
         executor = Executors.newFixedThreadPool(2);
 
         try {
-            List<PrgState> programs =
-                    removeCompletedPrg(repo.getPrgList());
+            List<PrgState> programs = removeCompletedPrg(repo.getPrgList());
 
             while (!programs.isEmpty()) {
                 collectGarbage(programs);

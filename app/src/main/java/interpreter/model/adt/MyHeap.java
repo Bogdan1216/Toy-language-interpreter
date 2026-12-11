@@ -12,6 +12,9 @@ public class MyHeap implements IHeap {
     private Map<Integer, IValue> heap = new HashMap<>();
     private int nextFree = 1;
 
+
+    // Atomically allocates a unique heap address for concurrent threads.
+    // Synchronization prevents two threads from receiving the same address.
     @Override
     public synchronized int allocate(IValue value) {
         int address = nextFree++;

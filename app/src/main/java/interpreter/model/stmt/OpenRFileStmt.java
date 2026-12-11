@@ -25,22 +25,24 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
 
         var fileTable = state.getFileTable();
 
-        if (fileTable.isDefined(fileName))
-            throw new StatementException(
-                    "openRFile: " + fileName
-                            + " is already open");
+        synchronized (fileTable) {
+            if (fileTable.isDefined(fileName))
+                throw new StatementException(
+                        "openRFile: " + fileName
+                                + " is already open");
 
-        try {
-            // The reader stays open until closeRFile.
-            var reader = new BufferedReader(
-                    new FileReader(fileName.val()));
+            try {
+                // The reader stays open until closeRFile.
+                var reader = new BufferedReader(
+                        new FileReader(fileName.val()));
 
-            fileTable.put(fileName, reader);
+                fileTable.put(fileName, reader);
 
-        } catch (IOException e) {
-            throw new StatementException(
-                    "openRFile: cannot open " + fileName
-                            + ": " + e.getMessage(), e);
+            } catch (IOException e) {
+                throw new StatementException(
+                        "openRFile: cannot open " + fileName
+                                + ": " + e.getMessage(), e);
+            }
         }
 
         return Optional.empty();

@@ -39,28 +39,30 @@ public record ReadFileStmt(IExp exp, String varName)
 
         var fileTable = state.getFileTable();
 
-        if (!fileTable.isDefined(fileName))
-            throw new StatementException(
-                    "readFile: " + fileName + " is not open");
+        synchronized (fileTable) {
+            if (!fileTable.isDefined(fileName))
+                throw new StatementException(
+                        "readFile: " + fileName + " is not open");
 
-        try {
-            String line = fileTable.lookup(fileName).readLine();
+            try {
+                String line = fileTable.lookup(fileName).readLine();
 
-            int value = line == null
-                    ? 0
-                    : Integer.parseInt(line.strip());
+                int value = line == null
+                        ? 0
+                        : Integer.parseInt(line.strip());
 
-            symTable.update(varName, new IntValue(value));
+                symTable.update(varName, new IntValue(value));
 
-        } catch (IOException e) {
-            throw new StatementException(
-                    "readFile: cannot read " + fileName
-                            + ": " + e.getMessage(), e);
+            } catch (IOException e) {
+                throw new StatementException(
+                        "readFile: cannot read " + fileName
+                                + ": " + e.getMessage(), e);
 
-        } catch (NumberFormatException e) {
-            throw new StatementException(
-                    "readFile: invalid integer in " + fileName
-                            + ": " + e.getMessage(), e);
+            } catch (NumberFormatException e) {
+                throw new StatementException(
+                        "readFile: invalid integer in " + fileName
+                                + ": " + e.getMessage(), e);
+            }
         }
 
         return Optional.empty();

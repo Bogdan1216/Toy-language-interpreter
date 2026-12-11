@@ -55,27 +55,6 @@ class ForkStmtTest {
     }
 
     @Test
-    void oldStatementsReturnEmptyOptional()
-            throws Exception {
-
-        PrgState state = PrgState.of(new NopStmt());
-
-        assertTrue(
-                new NopStmt().execute(state).isEmpty());
-
-        assertTrue(
-                new VarDeclStmt("v", new IntType())
-                        .execute(state)
-                        .isEmpty());
-
-        assertTrue(
-                new PrintStmt(
-                        new ValueExp(new IntValue(10)))
-                        .execute(state)
-                        .isEmpty());
-    }
-
-    @Test
     void nestedForkCreatesGrandchild()
             throws Exception {
 

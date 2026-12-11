@@ -19,6 +19,9 @@ import interpreter.model.value.StringValue;
 import java.nio.file.Files;
 
 import java.nio.file.Path;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.concurrent.atomic.AtomicReference;
 
 class ControllerTest {
 
@@ -97,6 +100,37 @@ class ControllerTest {
         assertThrows(MyException.class, controller::allStep);
 
         assertTrue(state.getFileTable().toMap().isEmpty());
+    }
+
+    @Test
+    void interruptedExecutionClosesOpenFiles() throws Exception {
+        Path input = tempDir.resolve("interrupt.in");
+        Files.writeString(input, "15\n");
+        var fileExp = new ValueExp(new StringValue(input.toString()));
+        PrgState state = PrgState.of(new CompStmt(
+                new OpenRFileStmt(fileExp), new NopStmt()));
+        var opened = new AtomicReference<BufferedReader>();
+        var repo = new Repository(state, tempDir.resolve("interrupt.log").toString()) {
+            @Override
+            public void logPrgStateExec(PrgState program) throws MyException {
+                super.logPrgStateExec(program);
+                if (opened.get() == null && !program.getFileTable().toMap().isEmpty()) {
+                    opened.set(program.getFileTable().toMap().values().iterator().next());
+                    Thread.currentThread().interrupt();
+                }
+            }
+        };
+
+        try {
+            assertThrows(InterruptedException.class,
+                    () -> new Controller(repo, false).allStep());
+            assertTrue(state.getFileTable().toMap().isEmpty());
+            assertNotNull(opened.get());
+            assertThrows(IOException.class, () -> opened.get().readLine());
+        } finally {
+            Thread.interrupted();
+            if (opened.get() != null) opened.get().close();
+        }
     }
 
 }

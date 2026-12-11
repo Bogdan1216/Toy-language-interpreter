@@ -101,7 +101,7 @@ public class Controller {
         }
     }
 
-    private void closeOpenFiles(MyException originalError) {
+    private void closeOpenFiles(Exception originalError) {
 
         List<PrgState> programs = repo.getPrgList();
 
@@ -145,7 +145,10 @@ public class Controller {
                         removeCompletedPrg(repo.getPrgList());
             }
 
-        } catch (MyException e) {
+        } catch (MyException | InterruptedException e) {
+            // Wait for workers before closing files they may still be using.
+            executor.shutdownNow();
+            executor.close();
             closeOpenFiles(e);
             throw e;
 

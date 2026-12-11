@@ -23,18 +23,20 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
 
         var fileTable = state.getFileTable();
 
-        if (!fileTable.isDefined(fileName))
-            throw new StatementException(
-                    "closeRFile: " + fileName + " is not open");
+        synchronized (fileTable) {
+            if (!fileTable.isDefined(fileName))
+                throw new StatementException(
+                        "closeRFile: " + fileName + " is not open");
 
-        try {
-            fileTable.lookup(fileName).close();
-            fileTable.remove(fileName);
+            try {
+                fileTable.lookup(fileName).close();
+                fileTable.remove(fileName);
 
-        } catch (IOException e) {
-            throw new StatementException(
-                    "closeRFile: cannot close " + fileName
-                            + ": " + e.getMessage(), e);
+            } catch (IOException e) {
+                throw new StatementException(
+                        "closeRFile: cannot close " + fileName
+                                + ": " + e.getMessage(), e);
+            }
         }
 
         return Optional.empty();

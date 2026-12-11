@@ -1,52 +1,126 @@
 package interpreter.controller;
 
 import interpreter.exceptions.MyException;
-import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
-import interpreter.model.stmt.IStmt;
 import interpreter.repository.IRepository;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Collectors;
 
 public class Controller {
 
     private final IRepository repo;
     private final boolean displayFlag;
 
+    private ExecutorService executor;
+
     public Controller(IRepository repo, boolean displayFlag) {
         this.repo = repo;
         this.displayFlag = displayFlag;
     }
 
-    public PrgState oneStep(PrgState state) throws MyException {
-        var stack = state.getExeStack();
+    List<PrgState> removeCompletedPrg(
+            List<PrgState> prgList) {
 
-        if (stack.isEmpty())
-            throw new StatementException(
-                    "execution stack is empty");
-
-        IStmt crtStmt = stack.pop();
-        return crtStmt.execute(state);
+        return prgList.stream()
+                .filter(PrgState::isNotCompleted)
+                .collect(Collectors.toList());
     }
 
-    /**
-     * Closes all files left open when program execution fails.
-     * Preserves the original exception and attaches cleanup errors
-     * as suppressed exceptions.
-     */
-    private void closeOpenFiles(
-            PrgState state, MyException originalError) {
+    private void collectGarbage(List<PrgState> prgList) {
 
-        var fileTable = state.getFileTable();
+        Set<Integer> roots =
+                GarbageCollector.getAddrFromSymTable(
+                        prgList.stream()
+                                .flatMap(state ->
+                                        state.getSymTable()
+                                                .toMap()
+                                                .values()
+                                                .stream())
+                                .toList());
+
+        var heap = prgList.getFirst().getHeap();
+
+        heap.setContent(
+                GarbageCollector.safeGarbageCollector(
+                        roots,
+                        heap.getContent()));
+    }
+
+    void oneStepForAllPrg(List<PrgState> prgList)
+            throws MyException, InterruptedException {
+
+        for (PrgState state : prgList)
+            repo.logPrgStateExec(state);
+
+        List<Callable<Optional<PrgState>>> tasks =
+                prgList.stream()
+                        .map(state ->
+                                (Callable<Optional<PrgState>>)
+                                        state::oneStep)
+                        .toList();
+
+        List<Future<Optional<PrgState>>> futures =
+                executor.invokeAll(tasks);
+
+        List<PrgState> children = new ArrayList<>();
+
+        for (Future<Optional<PrgState>> future : futures) {
+            try {
+                future.get().ifPresent(children::add);
+
+            } catch (ExecutionException e) {
+                if (e.getCause()
+                        instanceof MyException error)
+                    throw error;
+
+                throw new MyException(
+                        "unexpected execution error",
+                        e.getCause());
+            }
+        }
+
+        // Children join the next round.
+        prgList.addAll(children);
+        repo.setPrgList(prgList);
+
+        for (PrgState state : prgList) {
+            repo.logPrgStateExec(state);
+
+            if (displayFlag)
+                System.out.println(state);
+        }
+    }
+
+    private void closeOpenFiles(MyException originalError) {
+
+        List<PrgState> programs = repo.getPrgList();
+
+        if (programs.isEmpty())
+            return;
+
+        var fileTable = programs.getFirst().getFileTable();
 
         for (var entry : fileTable.toMap().entrySet()) {
             try {
                 entry.getValue().close();
+
             } catch (IOException e) {
                 originalError.addSuppressed(e);
+
             } finally {
                 try {
                     fileTable.remove(entry.getKey());
+
                 } catch (MyException e) {
                     originalError.addSuppressed(e);
                 }
@@ -54,39 +128,29 @@ public class Controller {
         }
     }
 
-    public void allStep() throws MyException {
-        PrgState prg = repo.getCrtPrg();
+    public void allStep()
+            throws MyException, InterruptedException {
+
+        executor = Executors.newFixedThreadPool(2);
 
         try {
-            // Log the initial program state.
-            repo.logPrgStateExec();
-            display(prg);
+            List<PrgState> programs =
+                    removeCompletedPrg(repo.getPrgList());
 
-            while (!prg.getExeStack().isEmpty()) {
-                oneStep(prg);
+            while (!programs.isEmpty()) {
+                collectGarbage(programs);
+                oneStepForAllPrg(programs);
 
-                // Log the state before garbage collection.
-                repo.logPrgStateExec();
-
-                // Keep all directly and indirectly reachable locations.
-                prg.getHeap().setContent(
-                        GarbageCollector.safeGarbageCollector(
-                                GarbageCollector.getAddrFromSymTable(
-                                        prg.getSymTable().toMap().values()),
-                                prg.getHeap().getContent()));
-
-                // Log the state after garbage collection.
-                repo.logPrgStateExec();
-                display(prg);
+                programs =
+                        removeCompletedPrg(repo.getPrgList());
             }
-        } catch (MyException e) {
-            closeOpenFiles(prg, e);
-            throw e;
-        }
-    }
 
-    private void display(PrgState prg) {
-        if (displayFlag)
-            System.out.println(prg);
+        } catch (MyException e) {
+            closeOpenFiles(e);
+            throw e;
+
+        } finally {
+            executor.shutdownNow();
+        }
     }
 }

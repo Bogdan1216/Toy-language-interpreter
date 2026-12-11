@@ -11,18 +11,14 @@ class RefTypeTest {
     void referenceTypeHasNullDefaultValue() {
         var type = new RefType(new IntType());
 
-        assertEquals(
-                new RefValue(0, new IntType()),
-                type.defaultValue());
+        assertEquals(new RefValue(0, new IntType()), type.defaultValue());
     }
 
     @Test
     void nestedReferenceTypesCompareByContent() {
-        var first = new RefType(
-                new RefType(new IntType()));
+        var first = new RefType(new RefType(new IntType()));
 
-        var second = new RefType(
-                new RefType(new IntType()));
+        var second = new RefType(new RefType(new IntType()));
 
         assertEquals(first, second);
         assertEquals(first.hashCode(), second.hashCode());
@@ -40,9 +36,7 @@ class RefTypeTest {
     void referenceValueReturnsItsReferenceType() {
         var value = new RefValue(5, new IntType());
 
-        assertEquals(
-                new RefType(new IntType()),
-                value.getType());
+        assertEquals(new RefType(new IntType()), value.getType());
     }
 
     @Test

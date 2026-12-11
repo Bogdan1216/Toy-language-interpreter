@@ -22,7 +22,7 @@ class WhileStmtTest {
     @TempDir
     Path tempDir;
 
-    private PrgState runLoop(int initialValue) throws MyException {
+    private PrgState runLoop(int initialValue) throws Exception {
         IStmt program = new CompStmt(
                 new VarDeclStmt("v", new IntType()),
                 new CompStmt(
@@ -54,21 +54,21 @@ class WhileStmtTest {
     }
 
     @Test
-    void whileRunsZeroTimes() throws MyException {
+    void whileRunsZeroTimes() throws Exception {
         assertEquals(
                 List.of(),
                 runLoop(0).getOut().toList());
     }
 
     @Test
-    void whileRunsOnce() throws MyException {
+    void whileRunsOnce() throws Exception {
         assertEquals(
                 List.of(new IntValue(1)),
                 runLoop(1).getOut().toList());
     }
 
     @Test
-    void whileRunsMultipleTimes() throws MyException {
+    void whileRunsMultipleTimes() throws Exception {
         assertEquals(
                 List.of(
                         new IntValue(3),

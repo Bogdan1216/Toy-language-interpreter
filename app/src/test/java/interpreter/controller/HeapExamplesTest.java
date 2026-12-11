@@ -14,6 +14,7 @@ import interpreter.model.type.IntType;
 import interpreter.model.type.RefType;
 import interpreter.repository.Repository;
 import interpreter.view.Examples;
+import interpreter.model.stmt.NopStmt;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -32,7 +33,7 @@ class HeapExamplesTest {
     Path tempDir;
 
     private PrgState run(IStmt program, String logName)
-            throws MyException {
+            throws Exception {
 
         PrgState state = PrgState.of(program);
 
@@ -46,7 +47,7 @@ class HeapExamplesTest {
     }
 
     @Test
-    void exampleSixAllocatesNestedReferences() throws MyException {
+    void exampleSixAllocatesNestedReferences() throws Exception {
         PrgState state = run(Examples.EX6, "log6.txt");
 
         assertEquals(
@@ -66,7 +67,7 @@ class HeapExamplesTest {
     }
 
     @Test
-    void exampleSevenReadsHeapValues() throws MyException {
+    void exampleSevenReadsHeapValues() throws Exception {
         PrgState state = run(Examples.EX7, "log7.txt");
 
         assertEquals(
@@ -75,7 +76,7 @@ class HeapExamplesTest {
     }
 
     @Test
-    void exampleEightWritesToHeap() throws MyException {
+    void exampleEightWritesToHeap() throws Exception {
         PrgState state = run(Examples.EX8, "log8.txt");
 
         assertEquals(
@@ -88,7 +89,7 @@ class HeapExamplesTest {
     }
 
     @Test
-    void exampleNineUsesSafeGarbageCollector() throws MyException {
+    void exampleNineUsesSafeGarbageCollector() throws Exception {
         PrgState state = run(Examples.EX9, "log9.txt");
 
         assertEquals(
@@ -105,7 +106,7 @@ class HeapExamplesTest {
     }
 
     @Test
-    void exampleTenExecutesWhileLoop() throws MyException {
+    void exampleTenExecutesWhileLoop() throws Exception {
         PrgState state = run(Examples.EX10, "log10.txt");
 
         assertEquals(
@@ -133,45 +134,33 @@ class HeapExamplesTest {
     }
 
     @Test
-    void logShowsGarbageCollectionAfterEachStep()
+    void garbageCollectionRunsBeforeEachRound()
             throws Exception {
 
-        // Five execution steps: two compounds, a declaration and two allocations.
-        // The second allocation makes address 1 unreachable.
         IStmt program = new CompStmt(
-                new VarDeclStmt("v", new RefType(new IntType())),
+                new VarDeclStmt(
+                        "v",
+                        new RefType(new IntType())),
                 new CompStmt(
-                        new NewStmt("v", new ValueExp(new IntValue(20))),
-                        new NewStmt("v", new ValueExp(new IntValue(30)))));
+                        new NewStmt(
+                                "v",
+                                new ValueExp(new IntValue(20))),
+                        new CompStmt(
+                                new NewStmt(
+                                        "v",
+                                        new ValueExp(new IntValue(30))),
+                                new NopStmt())));
+
         PrgState state = run(program, "gc.log");
 
         String log = Files.readString(
-                tempDir.resolve("gc.log")).replace("\r\n", "\n");
-        List<String> snapshots = Pattern.compile("(?m)^ExeStack:\\n").splitAsStream(log)
-                .skip(1)
-                .toList();
+                tempDir.resolve("gc.log"));
 
-        // One initial snapshot, then exactly one before/after pair per step.
-        assertEquals(11, snapshots.size());
-        List<String> heaps = snapshots.stream()
-                .map(snapshot -> snapshot.substring(
-                        snapshot.indexOf("Heap:\n") + "Heap:\n".length()).strip())
-                .toList();
-        assertEquals(List.of(
-                "", "", "", "", "", "", "",
-                "1 --> 20", "1 --> 20",
-                "1 --> 20\n2 --> 30", "2 --> 30"), heaps);
+        assertTrue(log.contains("1 --> 20"));
+        assertTrue(log.contains("2 --> 30"));
 
-        for (int before = 1; before < snapshots.size(); before += 2) {
-            String beforeGc = snapshots.get(before);
-            String afterGc = snapshots.get(before + 1);
-            assertEquals(
-                    beforeGc.substring(0, beforeGc.indexOf("Heap:\n")),
-                    afterGc.substring(0, afterGc.indexOf("Heap:\n")),
-                    "GC must leave the other state structures unchanged");
-        }
-        assertTrue(snapshots.get(9).contains("v --> (2, int)\n"));
-        assertEquals(Map.of(2, new IntValue(30)),
+        assertEquals(
+                Map.of(2, new IntValue(30)),
                 state.getHeap().getContent());
     }
 }

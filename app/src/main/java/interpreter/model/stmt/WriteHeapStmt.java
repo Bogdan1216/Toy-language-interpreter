@@ -7,13 +7,15 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
 
-/**
- * Updates an existing heap location through a reference variable.
- */
-public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
+import java.util.Optional;
+
+public record WriteHeapStmt(String varName, IExp exp)
+        implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
+    public Optional<PrgState> execute(PrgState state)
+            throws MyException {
+
         var symTable = state.getSymTable();
         var heap = state.getHeap();
 
@@ -21,7 +23,8 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
             throw new StatementException(
                     "wH: " + varName + " is not declared");
 
-        if (!(symTable.lookup(varName) instanceof RefValue ref))
+        if (!(symTable.lookup(varName)
+                instanceof RefValue ref))
             throw new StatementException(
                     "wH: " + varName + " is not a reference");
 
@@ -34,12 +37,12 @@ public record WriteHeapStmt(String varName, IExp exp) implements IStmt {
 
         if (!value.getType().equals(ref.locationType()))
             throw new StatementException(
-                    "wH: " + exp + " has type " + value.getType()
+                    "wH: " + exp
+                            + " has type " + value.getType()
                             + ", expected " + ref.locationType());
 
         heap.update(ref.address(), value);
-
-        return state;
+        return Optional.empty();
     }
 
     @Override

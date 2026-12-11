@@ -2,16 +2,17 @@ package interpreter.model.stmt;
 
 import interpreter.model.PrgState;
 
-public record NopStmt() implements IStmt {   // S6
-    @Override
-    public PrgState execute(PrgState state) {
+import java.util.Optional;
 
-        return state;
+public record NopStmt() implements IStmt {
+
+    @Override
+    public Optional<PrgState> execute(PrgState state) {
+        return Optional.empty();
     }
 
     @Override
     public String toString() {
-
         return "nop";
     }
 }

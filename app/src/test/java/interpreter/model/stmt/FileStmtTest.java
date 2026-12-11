@@ -19,6 +19,11 @@ import org.junit.jupiter.api.io.TempDir;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 class FileStmtTest {
 
@@ -68,6 +73,48 @@ class FileStmtTest {
                     () -> new OpenRFileStmt(exp).execute(state));
         } finally {
             new CloseRFileStmt(exp).execute(state);
+        }
+    }
+
+    @Test
+    void concurrentOpensOfSameFileHaveExactlyOneWinner() throws Exception {
+        var exp = fileExpression(createFile("15\n"));
+        var start = new CountDownLatch(1);
+        var ready = new CountDownLatch(16);
+        var attempts = new ArrayList<Future<Boolean>>();
+
+        try (var executor = Executors.newFixedThreadPool(16)) {
+            for (int i = 0; i < 16; i++) {
+                PrgState thread = PrgState.of(new NopStmt());
+                thread.setFileTable(state.getFileTable());
+                attempts.add(executor.submit(() -> {
+                    ready.countDown();
+                    if (!start.await(5, TimeUnit.SECONDS))
+                        throw new AssertionError("start signal not received");
+                    try {
+                        new OpenRFileStmt(exp).execute(thread);
+                        return true;
+                    } catch (StatementException e) {
+                        assertTrue(e.getMessage().contains("already open"));
+                        return false;
+                    }
+                }));
+            }
+            try {
+                assertTrue(ready.await(5, TimeUnit.SECONDS));
+            } finally {
+                start.countDown();
+            }
+
+            int successful = 0;
+            for (var attempt : attempts)
+                if (attempt.get(5, TimeUnit.SECONDS)) successful++;
+
+            assertEquals(1, successful);
+            assertEquals(1, state.getFileTable().toMap().size());
+        } finally {
+            for (var reader : state.getFileTable().toMap().values())
+                reader.close();
         }
     }
 

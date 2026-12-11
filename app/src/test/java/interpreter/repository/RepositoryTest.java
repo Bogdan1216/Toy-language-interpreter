@@ -11,6 +11,8 @@ import org.junit.jupiter.api.io.TempDir;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 class RepositoryTest {
 
@@ -18,53 +20,114 @@ class RepositoryTest {
     Path tempDir;
 
     @Test
-    void logContainsFourSectionsInCorrectOrder() throws Exception {
-        Path log = tempDir.resolve("state.log");
-        var repository = new Repository(
-                PrgState.of(Examples.EX1), log.toString());
+    void logContainsAllSectionsInCorrectOrder()
+            throws Exception {
 
-        repository.logPrgStateExec();
+        Path log = tempDir.resolve("state.log");
+        PrgState state = PrgState.of(Examples.EX1);
+
+        var repository = new Repository(
+                state, log.toString());
+
+        repository.logPrgStateExec(state);
         String content = Files.readString(log);
 
+        int id = content.indexOf("Id:");
         int stack = content.indexOf("ExeStack:");
         int symbols = content.indexOf("SymTable:");
         int out = content.indexOf("Out:");
         int files = content.indexOf("FileTable:");
+        int heap = content.indexOf("Heap:");
 
-        assertTrue(stack >= 0);
+        assertEquals(0, id);
+        assertTrue(id < stack);
         assertTrue(stack < symbols);
         assertTrue(symbols < out);
         assertTrue(out < files);
+        assertTrue(files < heap);
     }
 
     @Test
-    void loggingAppendsInsteadOfOverwriting() throws Exception {
-        Path log = tempDir.resolve("append.log");
-        var repository = new Repository(
-                PrgState.of(Examples.EX1), log.toString());
+    void loggingAppendsInsteadOfOverwriting()
+            throws Exception {
 
-        repository.logPrgStateExec();
-        repository.logPrgStateExec();
+        Path log = tempDir.resolve("append.log");
+        PrgState state = PrgState.of(Examples.EX1);
+
+        var repository = new Repository(
+                state, log.toString());
+
+        repository.logPrgStateExec(state);
+        repository.logPrgStateExec(state);
 
         String content = Files.readString(log);
 
-        assertEquals(2,
+        assertEquals(
+                2,
                 content.split("ExeStack:", -1).length - 1);
+
+        assertEquals(
+                2,
+                content.split("Id:", -1).length - 1);
     }
 
     @Test
-    void controllerLogsInitialAndFinalStates() throws Exception {
+    void controllerLogsInitialAndFinalStates()
+            throws Exception {
+
         Path log = tempDir.resolve("execution.log");
+        PrgState state = PrgState.of(Examples.EX1);
+
         var repository = new Repository(
-                PrgState.of(Examples.EX1), log.toString());
+                state, log.toString());
 
         new Controller(repository, false).allStep();
 
         String content = Files.readString(log);
 
+        assertTrue(content.contains(
+                "Id: " + state.getId()));
+
         assertTrue(content.contains("ExeStack:"));
         assertTrue(content.contains("SymTable:"));
         assertTrue(content.contains("Out:\n2"));
         assertTrue(content.contains("FileTable:"));
+        assertTrue(content.contains("Heap:"));
+
+        assertTrue(
+                content.split("ExeStack:", -1).length > 2);
+    }
+
+    @Test
+    void programListUsesIndependentCopies() {
+
+        Path log = tempDir.resolve("list.log");
+
+        PrgState first = PrgState.of(Examples.EX1);
+        PrgState second = PrgState.of(Examples.EX2);
+
+        var repository = new Repository(
+                first, log.toString());
+
+        List<PrgState> input = new ArrayList<>();
+        input.add(first);
+        input.add(second);
+
+        repository.setPrgList(input);
+
+        input.clear();
+
+        assertEquals(2, repository.getPrgList().size());
+
+        List<PrgState> result =
+                repository.getPrgList();
+
+        result.clear();
+
+        assertEquals(2, repository.getPrgList().size());
+
+        assertEquals(
+                List.of(first, second),
+                repository.getPrgList());
     }
 }

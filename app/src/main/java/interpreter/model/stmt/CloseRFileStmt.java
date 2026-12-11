@@ -7,18 +7,17 @@ import interpreter.model.exp.IExp;
 import interpreter.model.value.StringValue;
 
 import java.io.IOException;
+import java.util.Optional;
 
-
-/**
- * Closes an open file and removes its entry from the FileTable.
- * Throws StatementException if the file is not open
- * or if an I/O error occurs.
- */
 public record CloseRFileStmt(IExp exp) implements IStmt {
 
     @Override
-    public PrgState execute(PrgState state) throws MyException {
-        if (!(exp.eval(state.getSymTable(), state.getHeap()) instanceof StringValue fileName))
+    public Optional<PrgState> execute(PrgState state)
+            throws MyException {
+
+        if (!(exp.eval(
+                state.getSymTable(),
+                state.getHeap()) instanceof StringValue fileName))
             throw new StatementException(
                     "closeRFile: " + exp + " is not a string");
 
@@ -31,13 +30,14 @@ public record CloseRFileStmt(IExp exp) implements IStmt {
         try {
             fileTable.lookup(fileName).close();
             fileTable.remove(fileName);
+
         } catch (IOException e) {
             throw new StatementException(
                     "closeRFile: cannot close " + fileName
-                            + ": " + e.getMessage(),e);
+                            + ": " + e.getMessage(), e);
         }
 
-        return state;
+        return Optional.empty();
     }
 
     @Override

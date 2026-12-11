@@ -4,11 +4,15 @@ import interpreter.controller.Controller;
 import interpreter.exceptions.MyException;
 
 public class RunExampleCommand extends Command {
+
     private final Controller controller;
     private boolean executed = false;
 
     public RunExampleCommand(
-            String key, String description, Controller controller) {
+            String key,
+            String description,
+            Controller controller) {
+
         super(key, description);
         this.controller = controller;
     }
@@ -25,8 +29,14 @@ public class RunExampleCommand extends Command {
 
         try {
             controller.allStep();
+
         } catch (MyException e) {
-            System.out.println("Error: " + e.getMessage());
+            System.out.println(
+                    "Error: " + e.getMessage());
+
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.out.println("Execution interrupted.");
         }
     }
 }

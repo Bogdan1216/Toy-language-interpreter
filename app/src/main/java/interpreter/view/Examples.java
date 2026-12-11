@@ -224,9 +224,59 @@ public final class Examples {
                                                                     new IntValue(1)))))),
                             new PrintStmt(new VarExp("v")))));
 
+    // Builds a right-associated compound statement.
+    private static IStmt sequence(IStmt... statements) {
+        if (statements.length == 0)
+            throw new IllegalArgumentException(
+                    "empty statement sequence");
+
+        IStmt result = statements[statements.length - 1];
+
+        for (int i = statements.length - 2; i >= 0; i--)
+            result = new CompStmt(statements[i], result);
+
+        return result;
+    }
+
+
+    // Ex11: separate symbol tables, shared heap.
+    public static final IStmt EX11 = sequence(
+            new VarDeclStmt("v", new IntType()),
+            new VarDeclStmt(
+                    "a", new RefType(new IntType())),
+
+            new AssignStmt(
+                    "v",
+                    new ValueExp(new IntValue(10))),
+
+            new NewStmt(
+                    "a",
+                    new ValueExp(new IntValue(22))),
+
+            new ForkStmt(sequence(
+                    new WriteHeapStmt(
+                            "a",
+                            new ValueExp(new IntValue(30))),
+
+                    new AssignStmt(
+                            "v",
+                            new ValueExp(new IntValue(32))),
+
+                    new PrintStmt(new VarExp("v")),
+
+                    new PrintStmt(
+                            new ReadHeapExp(new VarExp("a")))
+            )),
+
+            new PrintStmt(new VarExp("v")),
+
+            new PrintStmt(
+                    new ReadHeapExp(new VarExp("a")))
+    );
+
     public static final List<IStmt> ALL = List.of(
             EX1, EX2, EX3, EX4, EX5,
-            EX6, EX7, EX8, EX9, EX10
+            EX6, EX7, EX8, EX9, EX10, EX11
     );
 }
 

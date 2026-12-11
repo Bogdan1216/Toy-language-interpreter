@@ -25,7 +25,7 @@ class ControllerTest {
     @TempDir
     Path tempDir;
 
-    private PrgState run(IStmt program) throws MyException {
+    private PrgState run(IStmt program) throws Exception {
         PrgState state = PrgState.of(program);
         var repo = new Repository(
                 state, tempDir.resolve("test.log").toString());
@@ -35,43 +35,40 @@ class ControllerTest {
     }
 
     @Test
-    void example1PrintsTwo() throws MyException {
+    void example1PrintsTwo() throws Exception {
         PrgState state = run(Examples.EX1);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example2PrintsEighteen() throws MyException {
+    void example2PrintsEighteen() throws Exception {
         PrgState state = run(Examples.EX2);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(18), state.getOut().get(0));
     }
 
     @Test
-    void example3PrintsTwo() throws MyException {
+    void example3PrintsTwo() throws Exception {
         PrgState state = run(Examples.EX3);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(2), state.getOut().get(0));
     }
 
     @Test
-    void example5PrintsFive() throws MyException {
+    void example5PrintsFive() throws Exception {
         PrgState state = run(Examples.EX5);
         assertTrue(state.getExeStack().isEmpty());
         assertEquals(new IntValue(5), state.getOut().get(0));
     }
 
     @Test
-    void oneStepOnEmptyStackThrows() throws MyException {
+    void oneStepOnEmptyStackThrows() throws Exception {
         PrgState state = run(Examples.EX1);
-        var controller = new Controller(
-                new Repository(
-                        state, tempDir.resolve("empty.log").toString()),
-                false);
 
-        assertThrows(StatementException.class,
-                () -> controller.oneStep(state));
+        assertThrows(
+                StatementException.class,
+                state::oneStep);
     }
 
 

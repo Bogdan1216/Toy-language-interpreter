@@ -24,6 +24,7 @@ public class PrgState {
 
     private final IStmt originalProgram;
 
+    // Generates a unique ID for each program state.
     private static synchronized int newId() {
         return nextId++;
     }
@@ -62,10 +63,15 @@ public class PrgState {
         return id;
     }
 
+    // Checks if the program state still has statements to execute.
     public boolean isNotCompleted() {
         return !exeStack.isEmpty();
     }
 
+
+    // Executes the next statement from the execution stack.
+   // Returns a child state if fork is executed, or Optional.empty()
+   // for regular statements. Throws an exception if the stack is empty.
     public Optional<PrgState> oneStep() throws MyException {
         if (exeStack.isEmpty())
             throw new StatementException(

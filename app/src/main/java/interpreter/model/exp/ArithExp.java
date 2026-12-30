@@ -6,15 +6,14 @@ import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IHeap;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.type.IType;
+import interpreter.model.type.IntType;
 
-public record ArithExp(
-        ArithOp op, IExp left, IExp right
-) implements IExp {
+public record ArithExp(ArithOp op, IExp left, IExp right) implements IExp {
 
     @Override
-    public IValue eval(
-            IDictionary<String, IValue> symTable,
-            IHeap heap) throws MyException {
+    public IValue eval(IDictionary<String, IValue> symTable, IHeap heap) throws MyException {
 
         if (!(left.eval(symTable, heap) instanceof IntValue(int n1)))
             throw new ExpressionException(
@@ -41,4 +40,26 @@ public record ArithExp(
     public String toString() {
         return "(" + left + " " + op + " " + right + ")";
     }
+
+    @Override
+    public IType typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        IType leftType = left.typecheck(typeEnv);
+        IType rightType = right.typecheck(typeEnv);
+
+        if (!leftType.equals(new IntType()))
+            throw new TypeCheckException(
+                    "first operand of " + this
+                            + " is not an integer");
+
+        if (!rightType.equals(new IntType()))
+            throw new TypeCheckException(
+                    "second operand of " + this
+                            + " is not an integer");
+
+        return new IntType();
+    }
+
 }

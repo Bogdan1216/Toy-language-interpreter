@@ -3,6 +3,8 @@ package interpreter.model.stmt;
 import interpreter.model.PrgState;
 
 import java.util.Optional;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
 
 public record NopStmt() implements IStmt {
 
@@ -15,4 +17,12 @@ public record NopStmt() implements IStmt {
     public String toString() {
         return "nop";
     }
+
+    @Override
+    public IDictionary<String, IType> typecheck(
+            IDictionary<String, IType> typeEnv) {
+
+        return typeEnv;
+    }
+
 }

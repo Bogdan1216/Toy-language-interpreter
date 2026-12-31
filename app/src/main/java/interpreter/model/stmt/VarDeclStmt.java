@@ -4,6 +4,8 @@ import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.type.IType;
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
 
 import java.util.Optional;
 
@@ -24,6 +26,21 @@ public record VarDeclStmt(String name, IType type)
         symTable.put(name, type.defaultValue());
         return Optional.empty();
     }
+
+    @Override
+    public IDictionary<String, IType> typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        if (typeEnv.isDefined(name))
+            throw new TypeCheckException(
+                    "variable " + name
+                            + " is already declared");
+
+        typeEnv.put(name, type);
+        return typeEnv;
+    }
+
 
     @Override
     public String toString() {

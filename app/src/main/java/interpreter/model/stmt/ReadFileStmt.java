@@ -7,6 +7,10 @@ import interpreter.model.exp.IExp;
 import interpreter.model.type.IntType;
 import interpreter.model.value.IntValue;
 import interpreter.model.value.StringValue;
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.StringType;
 
 import java.io.IOException;
 import java.util.Optional;
@@ -72,4 +76,30 @@ public record ReadFileStmt(IExp exp, String varName)
     public String toString() {
         return "readFile(" + exp + ", " + varName + ")";
     }
+
+
+    @Override
+    public IDictionary<String, IType> typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        if (!exp.typecheck(typeEnv)
+                .equals(new StringType()))
+            throw new TypeCheckException(
+                    "readFile: filename is not a string");
+
+        if (!typeEnv.isDefined(varName))
+            throw new TypeCheckException(
+                    "readFile: variable " + varName
+                            + " is not declared");
+
+        if (!typeEnv.lookup(varName)
+                .equals(new IntType()))
+            throw new TypeCheckException(
+                    "readFile: variable " + varName
+                            + " is not an integer");
+
+        return typeEnv;
+    }
+
 }

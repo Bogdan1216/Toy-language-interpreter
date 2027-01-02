@@ -3,6 +3,9 @@ package interpreter.model.stmt;
 import interpreter.model.PrgState;
 
 import java.util.Optional;
+import interpreter.exceptions.MyException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
 
 public record CompStmt(IStmt first, IStmt second)
         implements IStmt {
@@ -18,4 +21,15 @@ public record CompStmt(IStmt first, IStmt second)
     public String toString() {
         return "(" + first + "; " + second + ")";
     }
+
+
+    @Override
+    public IDictionary<String, IType> typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        return second.typecheck(
+                first.typecheck(typeEnv));
+    }
+
 }

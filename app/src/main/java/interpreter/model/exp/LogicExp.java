@@ -6,10 +6,11 @@ import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IHeap;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.type.IType;
+import interpreter.model.type.BoolType;
 
-public record LogicExp(
-        LogicOp op, IExp left, IExp right
-) implements IExp {
+public record LogicExp(LogicOp op, IExp left, IExp right) implements IExp {
 
     @Override
     public IValue eval(
@@ -30,8 +31,32 @@ public record LogicExp(
         };
     }
 
+
     @Override
     public String toString() {
         return "(" + left + " " + op + " " + right + ")";
     }
+
+
+    @Override
+    public IType typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        IType leftType = left.typecheck(typeEnv);
+        IType rightType = right.typecheck(typeEnv);
+
+        if (!leftType.equals(new BoolType()))
+            throw new TypeCheckException(
+                    "first operand of " + this
+                            + " is not a boolean");
+
+        if (!rightType.equals(new BoolType()))
+            throw new TypeCheckException(
+                    "second operand of " + this
+                            + " is not a boolean");
+
+        return new BoolType();
+    }
+
 }

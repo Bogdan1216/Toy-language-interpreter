@@ -274,9 +274,44 @@ public final class Examples {
                     new ReadHeapExp(new VarExp("a")))
     );
 
+
+
+
+    // Invalid: assigning a boolean to an integer variable.
+    public static final IStmt INVALID_ASSIGNMENT = sequence(
+            new VarDeclStmt("v", new IntType()),
+            new AssignStmt(
+                    "v",
+                    new ValueExp(new BoolValue(true)))
+    );
+
+    // Invalid: the else branch contains true + 1.
+    public static final IStmt INVALID_BRANCH = sequence(
+            new VarDeclStmt("v", new IntType()),
+            new IfStmt(
+                    new RelationalExp(
+                            RelOp.LT,
+                            new VarExp("v"),
+                            new ValueExp(new IntValue(1))),
+                    new PrintStmt(new VarExp("v")),
+                    new PrintStmt(
+                            new ArithExp(
+                                    ArithOp.ADD,
+                                    new ValueExp(
+                                            new BoolValue(true)),
+                                    new ValueExp(
+                                            new IntValue(1)))))
+    );
+
+
     public static final List<IStmt> ALL = List.of(
             EX1, EX2, EX3, EX4, EX5,
             EX6, EX7, EX8, EX9, EX10, EX11
+    );
+
+    public static final List<IStmt> INVALID = List.of(
+            INVALID_ASSIGNMENT,
+            INVALID_BRANCH
     );
 }
 

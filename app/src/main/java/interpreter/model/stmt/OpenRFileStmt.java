@@ -5,6 +5,10 @@ import interpreter.exceptions.StatementException;
 import interpreter.model.PrgState;
 import interpreter.model.exp.IExp;
 import interpreter.model.value.StringValue;
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.adt.IDictionary;
+import interpreter.model.type.IType;
+import interpreter.model.type.StringType;
 
 import java.io.BufferedReader;
 import java.io.FileReader;
@@ -52,4 +56,18 @@ public record OpenRFileStmt(IExp exp) implements IStmt {
     public String toString() {
         return "openRFile(" + exp + ")";
     }
+
+    @Override
+    public IDictionary<String, IType> typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        if (!exp.typecheck(typeEnv)
+                .equals(new StringType()))
+            throw new TypeCheckException(
+                    "openRFile: filename is not a string");
+
+        return typeEnv;
+    }
+
 }

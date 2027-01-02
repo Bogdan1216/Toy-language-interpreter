@@ -6,6 +6,9 @@ import interpreter.model.adt.IDictionary;
 import interpreter.model.adt.IHeap;
 import interpreter.model.value.IValue;
 import interpreter.model.value.RefValue;
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.type.IType;
+import interpreter.model.type.RefType;
 
 /**
  * Reads the value stored at the heap address
@@ -34,4 +37,21 @@ public record ReadHeapExp(IExp exp) implements IExp {
     public String toString() {
         return "rH(" + exp + ")";
     }
+
+
+    @Override
+    public IType typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        IType type = exp.typecheck(typeEnv);
+
+        if (type instanceof RefType ref)
+            return ref.inner();
+
+        throw new TypeCheckException(
+                "the argument of " + this
+                        + " is not a reference");
+    }
+
 }

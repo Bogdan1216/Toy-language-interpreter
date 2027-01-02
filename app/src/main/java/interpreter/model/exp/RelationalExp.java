@@ -7,6 +7,10 @@ import interpreter.model.adt.IHeap;
 import interpreter.model.value.BoolValue;
 import interpreter.model.value.IValue;
 import interpreter.model.value.IntValue;
+import interpreter.exceptions.TypeCheckException;
+import interpreter.model.type.IType;
+import interpreter.model.type.IntType;
+import interpreter.model.type.BoolType;
 
 /**
  * Evaluates a relational expression between two integer operands.
@@ -44,4 +48,27 @@ public record RelationalExp(
     public String toString() {
         return "(" + left + " " + op + " " + right + ")";
     }
+
+
+    @Override
+    public IType typecheck(
+            IDictionary<String, IType> typeEnv)
+            throws MyException {
+
+        IType leftType = left.typecheck(typeEnv);
+        IType rightType = right.typecheck(typeEnv);
+
+        if (!leftType.equals(new IntType()))
+            throw new TypeCheckException(
+                    "first operand of " + this
+                            + " is not an integer");
+
+        if (!rightType.equals(new IntType()))
+            throw new TypeCheckException(
+                    "second operand of " + this
+                            + " is not an integer");
+
+        return new BoolType();
+    }
+
 }
